@@ -219,6 +219,7 @@ function botBestAbilityAim130(b){
  // Skills have different tactical jobs: don't treat a beam, fan, decoy or infection as generic AoE.
  const nearest=live.reduce((best,e)=>!best||distance(e,b)<distance(best,b)?e:best,null);
  const nearestAim=e=>({target:e,x:e.x,y:e.y,count:1,score:1,angle:Math.atan2(e.y-b.y,e.x-b.x)});
+ if(id==='antiseptic'){const t=near230(b,460).find(antiTargetLive276);return t?{...nearestAim(t),count:ultNear(t,190).length}:null;}
  if(id==='electro'){const pool=live.filter(e=>electroValid281(e)&&distance(e,b)<550).sort((a,c)=>Number(!!c.isBoss)-Number(!!a.isBoss)||distance(a,b)-distance(c,b));return pool.length?{...nearestAim(pool[0]),count:pool.length}:null;}
  if(['sonic','tide','sand','lantern','rune','myco','alchem','wind'].includes(id)){
   if(id==='sonic'){
@@ -7483,8 +7484,9 @@ function digitalTick230(dt){
    addStatus(e,'slow',.65,z.a.cSlow261?.6:.35);if(z.a.cExpose261)addStatus(e,'vulnerable',1.5,.25);
    if(last&&z.a.cStop230)e.stun=Math.max(e.stun||0,e.isBoss?.2:1);
    expHit(z.a,e,last?1.45:.48,'ability');
+   }
+   if(last&&z.a.cCompile282)for(const e of near230(z,z.r+180).filter(e=>distance(e,z)>z.r+(e.r||0)).slice(0,2))codeLine230(z.a,z,e,'ability',.7);
   }
- }
  s.loops=s.loops.filter(z=>z.step<z.total);
  for(const m of s.marks){
   const {a,e}=m;
@@ -7496,7 +7498,8 @@ function digitalTick230(dt){
    if(other){pixelFx230('link',e,other,'#c3ff44');expHit(a,other,.65,m.kind)}
   }
  }
- s.marks=s.marks.filter(m=>!m.e.dead&&expAlive(m.a)&&(m.until>game.time||m.left));
+ for(const m of [...s.marks])if(m.a.hBack282&&m.e.dead&&expAlive(m.a)&&(m.until>game.time||m.left)){const other=near230(m.e,160).find(e=>!s.marks.some(n=>n.a===m.a&&n.e===e&&(n.until>game.time||n.left)));if(other){hack230(m.a,other,false,'basic');pixelFx230('link',m.e,other,'#c0ff6b',.45);}}
+  s.marks=s.marks.filter(m=>!m.e.dead&&expAlive(m.a)&&(m.until>game.time||m.left));
 }
 function digitalDraw230(){
  const s=game.digital230;if(!s)return;
@@ -7573,12 +7576,14 @@ for(const id of ['coder','hacker']){
  ['⌘','Array Expansion','Code lines hit up to seven enemies.','cArray230'],
  ['⑂','Fork','Basic code branches to a nearby enemy outside the line for 50% ATK.','cFork230'],
  ['⏸','Breakpoint','Lining up two enemies briefly stuns the first.','cBreak230'],
- ['◎','Recursion','Each loop pulse pulls ordinary enemies toward the center.','cPull230'],['⌘','Infinite Loop','Loop fires three additional pulses.','cLoop261'],['❄','Throttling','Loop slow increases to 60%.','cSlow261'],['✧','Debug Trace','Loop pulses apply 25% vulnerability for 1.5 seconds.','cExpose261']
+ ['◎','Recursion','Each loop pulse pulls ordinary enemies toward the center.','cPull230'],['⌘','Infinite Loop','Loop fires three additional pulses.','cLoop261'],['❄','Throttling','Loop slow increases to 60%.','cSlow261'],['✧','Debug Trace','Loop pulses apply 25% vulnerability for 1.5 seconds.','cExpose261'],
+ ['⌘','Recompile','The last loop pulse launches code from its center toward up to two nearby enemies outside the field.','cCompile282']
  ]:[
  ['⚡','Packet Mirror','Basic attacks copy the hack to a nearby enemy.','hMirror230'],
  ['♥','Venom Tap','Triggering a hack with a basic hit restores 1.5% max HP.','hLeech230'],
  ['⛨','Signal Jam','EMP deletes ordinary enemy bullets in its radius.','hPurge230'],
- ['☣','Toxic Spill','The last venom tick jumps to another enemy for 65% ATK.','hSpill230'],['◎','Expanded Broadcast','EMP radius increases by 25%.','hRadius261'],['✧','Zero Day','EMP and System Lock apply 35% vulnerability for 3 seconds.','hExpose261'],['⛓','Network Throttle','EMP slows ordinary enemies by 65% for 3 seconds; System Lock slow becomes 70%.','hSlow261']
+ ['☣','Toxic Spill','The last venom tick jumps to another enemy for 65% ATK.','hSpill230'],
+ ['⚡','Backdoor','When a marked enemy is defeated, the mark jumps to a nearby unmarked enemy.','hBack282'],['◎','Expanded Broadcast','EMP radius increases by 25%.','hRadius261'],['✧','Zero Day','EMP and System Lock apply 35% vulnerability for 3 seconds.','hExpose261'],['⛓','Network Throttle','EMP slows ordinary enemies by 65% for 3 seconds; System Lock slow becomes 70%.','hSlow261']
  ]);
  mechanicRare204[id]=mechanicSet204(c?[
  ['★','Hard Stop','The final loop pulse stuns for one second, or 0.2 seconds on bosses.','cStop230'],
@@ -7812,6 +7817,7 @@ function spectralTick261(){
  if(!f.opened){f.opened=true;f.a.ghostUntil260=f.start+f.life;whisperSound105(f.a,'finish');particlesAt(f.x,f.y,'#b5fff0',24);}
  if(game.time<f.next)continue;f.next=game.time+.5;
  const inside=new Set(ultNear(f,spectralRadius261(f)));
+  if(f.a.gFog282&&((f.fogCount282=(f.fogCount282||0)+1)%3===0)){const t=[...inside].sort((a,b)=>(f.stacks.get(b)||0)-(f.stacks.get(a)||0))[0];if(t)ghostLaunch260(f.a,t,.48,'ability');}
  for(const e of f.stacks.keys())if(!inside.has(e)||e.dead)f.stacks.delete(e);
  for(const e of inside){if(e.dead)continue;const n=(f.stacks.get(e)||0)+1;f.stacks.set(e,n);expHit(f.a,e,.32,'ability');e.spectralVuln261=Math.max((e.spectralVuln261||0)*Math.max(0,Math.min(1,1-(game.time-(e.spectralVulnAt261||0)-3)/1.5)),Math.min(1.5,n*(f.a.gHaunt260?.20:.15)));e.spectralVulnAt261=game.time;markEnemyFx(e,'prism',.65);if(!e.isBoss&&!e.classBoss){e.spectralWander261=game.time+.65;e.spectralHome261=f;}else addStatus(e,'slow',.65,.2);}
  }
@@ -7834,7 +7840,9 @@ function ghostTick260(dt){
   if(!expAlive(f.a)||f.age>f.life){pool.splice(i,1);continue;}
   if(!f.t||f.t.dead||f.t.hp<=0)f.t=near230(f,300)[0];if(!f.t){pool.splice(i,1);continue;}
   const dx=f.t.x-f.x,dy=f.t.y-f.y,d=Math.hypot(dx,dy),step=390*dt;
-  if(d<=step+(f.t.r||10)+7){expHit(f.a,f.t,f.n,f.kind);addStatus(f.t,'slow',.65,f.t.isBoss?.1:.2);particlesAt(f.t.x,f.t.y,'#b3eedd',4);pool.splice(i,1);continue;}
+  if(d<=step+(f.t.r||10)+7){expHit(f.a,f.t,f.n,f.kind);addStatus(f.t,'slow',.65,f.t.isBoss?.1:.2);particlesAt(f.t.x,f.t.y,'#b3eedd',4);
+   if(f.a.gJump282&&f.kind==='basic'&&!f.jumped282){const second=near230(f.t,165).find(e=>e!==f.t);if(second){f.x=f.t.x;f.y=f.t.y;f.t=second;f.n=.35;f.jumped282=true;f.age=0;f.trail=[];continue;}}
+   pool.splice(i,1);continue;}
   f.trail.push({x:f.x,y:f.y});if(f.trail.length>5)f.trail.shift();
   const q=Math.atan2(dy,dx),curve=Math.sin(f.age*9)*18;f.q=q;f.x+=dx/d*step-Math.sin(q)*curve*dt;f.y+=dy/d*step+Math.cos(q)*curve*dt;
  }
@@ -7861,7 +7869,9 @@ classCombatProfiles.phantasmist=[23,.95,1,12];UNIQUE_CLASS_FACES.phantasmist=['#
 ultimateDefs.phantasmist=['Midnight Procession','👻',5,500,ghostUlt260];ultimateDescriptions.phantasmist='Summon three homing ghosts per pulse for ten pulses, each dealing 65% ATK. Opening and closing waves slow and stagger enemies within 240 units. Bosses resist crowd control.';ultimateBrief.phantasmist=ultimateDescriptions.phantasmist;ultimateTags.phantasmist='GHOST SWARM + CONTROL';
 detailedAbilityMechanics.phantasmist=extraClasses.phantasmist.ability;abilityCategories.phantasmist=['Homing ghosts','Temporary ghost form','Spectral procession'];difficultyStars168.phantasmist=[3,7.5];
 mutationPools.phantasmist=extraUp.phantasmist=mechanicSet204([
- ['👻','Third Soul','Lost Souls releases one additional ghost for 36% ATK.','gTwin260'],['⌛','Lingering Spirit','Spectral Whispers lasts one second longer.','gLast260'],['◌','Haunted Reach','Spectral Whispers cloud reaches 340 units.','gReach260'],['✧','Soul Chill','Spectral Whispers builds vulnerability 20% per tick instead of 15%, still capped at 150%.','gHaunt260']]);
+ ['👻','Third Soul','Lost Souls releases one additional ghost for 36% ATK.','gTwin260'],['⌛','Lingering Spirit','Spectral Whispers lasts one second longer.','gLast260'],['◌','Haunted Reach','Spectral Whispers cloud reaches 340 units.','gReach260'],['✧','Soul Chill','Spectral Whispers builds vulnerability 20% per tick instead of 15%, still capped at 150%.','gHaunt260'],
+ ['👻','Restless Souls','Basic ghosts jump to a different enemy once after impact for 35% ATK.','gJump282'],
+ ['◌','Lost in Fog','Every third cloud pulse releases a ghost toward the enemy with the most cloud stacks.','gFog282']]);
 mechanicRare204.phantasmist=mechanicSet204([['★','Choir of the Lost','Midnight Procession releases four ghosts per pulse instead of three.','gChoir260'],['★','Homecoming','The final procession pulse heals you for 12% max HP.','gReturn260']]);
 (()=>{const wrap=document.querySelector('.classes');if(!wrap)return;const card=document.createElement('div');card.className='classCard';card.dataset.class='phantasmist';card.innerHTML='<div class="emoji">👻</div><div class="tag">GHOST SUMMONER</div><strong>Phantasmist</strong><p>Whisper to summon a spectral cloud that disorients enemies and ramps vulnerability.</p><div class="muted">F: Spectral Whispers · Q: Midnight Procession</div><button class="detailBtn">FULL CLASS DETAILS</button>';card.onclick=e=>{if(!e.target.closest('button,select'))selectClass('phantasmist')};card.querySelector('button').onclick=e=>{e.stopPropagation();showClassDetails('phantasmist')};wrap.append(card)})();
 
@@ -7888,6 +7898,7 @@ function laserAttack260(a){
   laserFire260(a,'basic',1,0,t);
   const extra=Math.min(4,Math.max(0,(a.projectiles||1)-1)+(a.laserTwin260?1:0));
   for(let j=0;j<extra;j++)laserFire260(a,'basic',.65,(j%2?-1:1)*(.055+.035*Math.floor(j/2)),t);
+   if(a.laserSplit282&&a.laserOver260>game.time&&((a.laserSplitCount282=(a.laserSplitCount282||0)+1)%5===0)){for(const off of [-.20,.20])laserFire260(a,'basic',.55,off,t);}
   a.laserNext260+=interval;
  }
  if(count>0){combatTone(a,'attack');mutationTrigger(a,'attack',t);}
@@ -7900,13 +7911,13 @@ function laserSkill260(a){
 function laserUlt260(f,a){
  if(a.hostileChampion)return;
  const jobs=game.laserJobs260??=[];
- for(let j=0;j<5;j++)jobs.push({a,at:game.time+j*.09,power:a.laserNova260?1.25:1});
+ for(let j=0;j<5;j++)jobs.push({a,at:game.time+j*.09,power:1});if(a.laserFan282&&f.step===Math.round(f.d[2]*2))jobs.push({a,at:game.time+.42,power:.8,fan282:true});
 }
 function laserTick260(dt){antisepticTick268(dt);
  const jobs=game.laserJobs260||[];
  for(let i=jobs.length-1;i>=0;i--)if(jobs[i].at<=game.time){
   const j=jobs.splice(i,1)[0];
-  for(const offset of [-.09,0,.09])laserFire260(j.a,'ultimate',j.power,offset);
+  for(const offset of j.fan282?[-.25,-.125,0,.125,.25]:[-.09,0,.09])laserFire260(j.a,'ultimate',j.power,offset);
  }
  const bolts=game.laserBolts260||[];
  for(let i=bolts.length-1;i>=0;i--){
@@ -7928,6 +7939,7 @@ function laserTick260(dt){antisepticTick268(dt);
    if(b.a.laserMark260)addStatus(e,'vulnerable',1,.15);
    particlesAt(ox+dx*t,oy+dy*t,b.col,3);
    if(b.hit.size>b.pierce){spent=true;break;}
+    if(b.a.laserBend282&&!b.bent282&&b.hit.size===1){const z=near230(e,170).find(z=>!b.hit.has(z));if(z){b.q=Math.atan2(z.y-e.y,z.x-e.x);b.bent282=true;nx=ox+dx*t;ny=oy+dy*t;break;}}
   }
   b.x=nx;b.y=ny;b.left-=step;
   if(spent||wall||b.left<=0)bolts.splice(i,1);
@@ -7965,9 +7977,10 @@ detailedAbilityMechanics.laserer=extraClasses.laserer.ability;abilityCategories.
 mutationPools.laserer=extraUp.laserer=mechanicSet204([
  ['⑂','Twin Emitter','Each basic shot adds a second laser bullet for 65% damage.','laserTwin260'],
  ['⌛','Heat Sink','Overcharge lasts 6 seconds instead of 4.','laserLast260'],
- ['➤','Focused Lens','Laser bullets pierce one additional enemy.','laserPierce260'],
+  ['➤','Prism Split','During Overcharge, every fifth basic volley emits two additional angled laser bolts.','laserSplit282'],
+  ['✧','Refracted Beam','A bolt that pierces its first enemy bends toward another nearby enemy once.','laserBend282'],
  ['✧','Scorched Armor','Laser hits apply 15% vulnerability for 1 second.','laserMark260']]);
-mechanicRare204.laserer=mechanicSet204([['★','Photon Reactor','Photon Barrage bullets deal 25% more damage.','laserNova260']]);
+mechanicRare204.laserer=mechanicSet204([['★','Photon Reactor','The final ultimate pulse fires a five-lane fan in addition to its normal barrage.','laserFan282']]);
 (()=>{
  const wrap=document.querySelector('.classes');if(!wrap)return;
  const card=document.createElement('div');card.className='classCard';card.dataset.class='laserer';
@@ -7998,7 +8011,7 @@ function antisepticAttack268(a){
  const r=125*rallyArea233(a)*(a.aNeedle268?1.25:1), targets=near230(a,r);if(!targets.length)return;
  const t=targets[0],q=Math.atan2(t.y-a.y,t.x-a.x);a.antiSwing270=!(a.antiSwing270);
  const f={a,kind:'basic',x:a.x,y:a.y,r,life:.72,age:0,q,flip:a.antiSwing270};(game.antisepticFx268??=[]).push(f);
- for(const e of targets){const d=Math.atan2(e.y-a.y,e.x-a.x)-q;if(Math.cos(d)<-.15)continue;antisepticMark268(e,a.aLong268?5:3);expHit(a,e,0.85*(a.aPotent268?1.2:1),'basic');}
+ let refund=false;for(const e of targets){const d=Math.atan2(e.y-a.y,e.x-a.x)-q;if(Math.cos(d)<-.15)continue;if(a.aRefund282&&(e.antiUntil268||0)>game.time)refund=true;antisepticMark268(e,a.aLong268?5:3);expHit(a,e,.85,'basic');}if(refund)a.abilityTimer=Math.max(0,(a.abilityTimer||0)-.5);
 }
 function antisepticField268(a,kind,x,y,r,life){
  const pool=game.antisepticFx268??=[];
@@ -8009,7 +8022,7 @@ function antiTargetLive276(e){return !!e&&!e.dead&&e.hp>0&&!e.solitudeAlly&&!e.s
 function antisepticSkill268(a){
  if(a.hostileChampion)return;
  // Prioritize an actual live opponent, not a fixed empty point or distant crowd.
- const aim=a.abilityAimTarget, t=antiTargetLive276(aim)&&Math.hypot(aim.x-a.x,aim.y-a.y)<=460+(aim.r||0)?aim:near230(a,460).find(antiTargetLive276);
+ const t=near230(a,460).find(antiTargetLive276);
  const q=t?Math.atan2(t.y-a.y,t.x-a.x):Math.atan2(a.faceY||0,a.faceX||1);
  const x=t?t.x:a.x+Math.cos(q)*95,y=t?t.y:a.y+Math.sin(q)*95;
  antisepticField268(a,'ability',x,y,190*rallyArea233(a)*(a.aWide268?1.25:1),1.80);
@@ -8103,24 +8116,27 @@ function antisepticTick268(dt){
      for(const e of candidates){
       if(e.dead||f.slashHits[j].has(e))continue;
       const dx=e.x-f.x,dy=e.y-f.y,x=dx*c+dy*sn,y=-dx*sn+dy*c;
-      if(antiCirclePoly275(x,y,e.r||0,poly)){f.slashHits[j].add(e);antiSkillHit275(f,e,.5);}
+      if(antiCirclePoly275(x,y,e.r||0,poly)){f.slashHits[j].add(e);antiSkillHit275(f,e,.5);if(f.a.aCross282&&f.slashHits[1-j].has(e)&&!e.dead){antiSkillHit275(f,e,.45);particlesAt(e.x,e.y,'#ffdf60',10);}}
      }
     }
    }
    if(!f.blastDone&&f.age>=.39){f.blastDone=true;f.eruptPulses280=0;}
    // Five damage ticks span the full one-second spew; late entrants can be caught.
    while(f.blastDone&&f.eruptPulses280<5&&f.age+1e-8>=.39+f.eruptPulses280*.25){
-    f.eruptPulses280++;
+    f.eruptPulses280++;const spread282=new Set();
     for(const e of ultNear(f,f.r)){
      e.antiVulnUntil280=Math.max(e.antiVulnUntil280||0,game.time+2);
      markEnemyFx(e,'prism',.45);
-     antiSkillHit275(f,e,.20);
+      if(f.a.aQuarantine282){f.quarantine282??=new Set();if(!f.quarantine282.has(e)){f.quarantine282.add(e);e.stun=Math.max(e.stun||0,e.isBoss?.12:.55);addStatus(e,'slow',2,e.isBoss?.15:.45);}}
+      if(f.a.aSpread282)for(const z of ultNear(e,80))if(z!==e&&!spread282.has(z)){spread282.add(z);antisepticMark268(z,2);}
+      antiSkillHit275(f,e,.20);
     }
    }
   }else{
    while(f.step<10&&f.age>=f.next){
     f.step++;f.next+=.5;
-    for(const e of ultNear(f,f.r)){
+     if(f.step===10&&f.a.aFinal282)antisepticSkill268(f.a);
+     for(const e of ultNear(f,f.r)){
      antisepticMark268(e,8+(f.a.aLong268?2:0));
      expHit(f.a,e,(f.step===10?1.3:.45)*(f.a.aCatalyst268?1.2:1),'ultimate');
      if(f.a.aSlow268)addStatus(e,'slow',2,.3);
@@ -8298,8 +8314,12 @@ ultimateDescriptions.antiseptic='Total Sterilization: create a 245-unit field fo
 ultimateBrief.antiseptic=ultimateDescriptions.antiseptic;ultimateTags.antiseptic='ANTI-HEAL ARTILLERY';
 abilityCategories.antiseptic=['Area damage over time','50% vulnerability','Defense penetration','Healing blocked'];detailedAbilityMechanics.antiseptic=extraClasses.antiseptic.ability;difficultyStars168.antiseptic=[7,8];
 mutationPools.antiseptic=extraUp.antiseptic=mechanicSet204([
- ['⚕','Concentrated Dose','Melee damage +20%.','aPotent268'],['⌛','Residual Agent','Healing block lasts 2 seconds longer.','aLong268'],['◉','Wide Coverage','Skill and ultimate radius +25%.','aWide268'],['➤','Extended Cleave','Melee reach +25%.','aNeedle268'],['❄','Cold Solution','Skill and ultimate hits slow by 30% for 2 seconds.','aSlow268']]);
-mechanicRare204.antiseptic=mechanicSet204([['★','Catalyst','Skill and ultimate damage +20%.','aCatalyst268']]);
+ ['⚕','Reactive Cut','Enemies caught by both combo slashes suffer a third chemical burst for 45% ATK.','aCross282'],
+ ['⌛','Neutralizer','Basic attacks striking healing-blocked enemies refund 0.5s of skill cooldown once per swing.','aRefund282'],
+ ['◉','Quarantine','The first eruption tick to hit each enemy briefly staggers it and slows it for 2s.','aQuarantine282'],
+ ['✧','Contagious Agent','Eruption ticks spread healing block to enemies within 80 units of each victim.','aSpread282'],
+ ['➤','Residual Agent','Healing block lasts 2 seconds longer.','aLong268']]);
+ mechanicRare204.antiseptic=mechanicSet204([['★','Sterilizing Finale','The final ultimate pulse triggers one complete eruption at the nearest enemy.','aFinal282']]);
 (()=>{const wrap=document.querySelector('.classes');if(!wrap)return;const card=document.createElement('div');card.className='classCard';card.dataset.class='antiseptic';card.innerHTML='<div class="emoji">⚕</div><div class="tag">DEFENSE PIERCER • ANTI-HEAL</div><strong>Antiseptic</strong><p>Neon melee slashes and explosive disinfectant ignore enemy damage reduction and block healing.</p><div class="muted">F: Disinfectant Combo · Q: Total Sterilization</div><button class="detailBtn">FULL CLASS DETAILS</button>';card.onclick=e=>{if(!e.target.closest('button,select'))selectClass('antiseptic')};card.querySelector('button').onclick=e=>{e.stopPropagation();showClassDetails('antiseptic')};wrap.append(card)})();
 
 // Angel — falling bells, a mobile bombing run and a single rescue per Angel.
@@ -8743,6 +8763,12 @@ function specialProjectile264(f,dt){
  for(const {e,t} of hits){
   const first=f.hit264.size===0,power=f.power*Math.pow(.7,f.hit264.size);
   f.hit264.add(e);specialHit237(f,e,power);
+   if(first){
+    if(f.type==='ceramic'&&f.a.pReplate282){const t=near230(e,160).find(z=>z!==e&&!f.hit264.has(z));if(t)specialFx237(f.a,'plate',t.x,t.y,60,.42,.55,'basic');}
+    if(f.type==='cards'&&f.a.hJoker282&&f.combo===0&&f.volleyIndex264===0)specialFx237(f.a,'mask',e.x,e.y,85,.42,.55,'basic');
+    if(f.type==='moth'&&f.a.mDust282&&!e.dead)addStatus(e,'vulnerable',2,.20);
+    if(f.type==='moth'&&f.a.mGuide282&&f.volleyIndex264===0){const b=rallyGroup231(f.a,distance(f.a,e)+300).filter(b=>distance(b,e)<300).sort((b,c)=>b.hp/b.maxhp-c.hp/c.maxhp)[0];if(b){rallyHeal231(f.a,b,.025);particlesAt(b.x,b.y,'#f5e6a9',8);}}
+   }
   const x=ox+dx*t,y=oy+dy*t;
   const burst=specialFx237(f.a,'burst',x,y,first?Math.max(24,f.splash264):24,.25,0,'basic',f.q);burst.motif=f.type;
   if(first&&f.splash264>0){
@@ -8760,10 +8786,11 @@ function specialAttack237(a){
  if(id==='porcelain'){
   specialVolley263(a,pool,'ceramic',65,.24,.95,q);
  }else if(id==='lace'){
-  for(const b of pool.slice(0,2)){
-   const f=specialFx237(a,'thread',b.x,b.y,20,.5,0,'basic',q);
-   specialHit237(f,b,.72);addStatus(b,'slow',.5,.15);
-  }
+  const pair=pool.slice(0,2);for(const b of pair){
+    const f=specialFx237(a,'thread',b.x,b.y,20,.5,0,'basic',q);
+    specialHit237(f,b,.72);addStatus(b,'slow',.5,.15);
+   }
+   if(a.lCross282&&pair.length===2){const [u,v]=pair;pixelFx230('link',u,v,'#ffe0f3',.45);for(const z of ultNear(u,distance(u,v)+25))if(!pair.includes(z)&&patternDistance(z,{x:u.x,y:u.y,tx:v.x,ty:v.y})<z.r+12)expHit(a,z,.48,'basic');}
  }else if(id==='harlequin'){
   a.jest237=((a.jest237||0)+1)%3;
   specialVolley263(a,pool,'cards',a.jest237?38:95,.32,a.jest237?1.05:1.65,q);
@@ -8771,12 +8798,13 @@ function specialAttack237(a){
   specialVolley263(a,pool,'moth',70,.4,.9,q);
  }else if(id==='pallbearer'){
   const f=specialFx237(a,'swing',a.x,a.y,rallyReach233(a),.48,0,'basic',q);
+   if(a.pNails282&&((a.nailCount282=(a.nailCount282||0)+1)%3===0))specialFx237(a,'coffin',e.x,e.y,85,.55,.65,'basic');
   for(const b of pool.filter(z=>Math.cos(Math.atan2(z.y-a.y,z.x-a.x)-q)>.1).slice(0,7)){
    specialHit237(f,b,1.35);if(!b.isBoss)obstacleMove(b,Math.cos(q)*16,Math.sin(q)*16,true);
   }
  }else{
   const f=specialFx237(a,'cross',e.x,e.y,80,.4,0,'basic');
-  for(const b of ultNear(e,95))if(Math.abs(b.x-e.x)<b.r+12||Math.abs(b.y-e.y)<b.r+12)specialHit237(f,b,1.05);
+  for(const b of ultNear(e,95))if(Math.abs(b.x-e.x)<b.r+12||Math.abs(b.y-e.y)<b.r+12){specialHit237(f,b,1.05);if(a.cLand282&&!b.dead){(a.landmarks282??=new WeakMap()).set(b,game.time+5);markEnemyFx(b,'prism',.75);}}
  }
 }
 // Persistent control zones supplement each class's existing attack pattern.
@@ -8790,9 +8818,13 @@ function specialControl258(a,z,kind='ability',q=0){
 }
 function mapInside259(f,e){const dx=e.x-f.x,dy=e.y-f.y,c=Math.cos(f.q),sn=Math.sin(f.q);return Math.abs(dx*c+dy*sn)<=f.r*.82+(e.r||0)&&Math.abs(-dx*sn+dy*c)<=f.r*.73+(e.r||0);}
 function controlTick258(f){
- if(f.survey259){const z=f.survey259;while(z.step<5&&f.age>=z.next){const offset=(z.step-2)*f.r*.27;z.step++;z.next+=.24;for(const e of ultNear(f,f.r*1.15)){const x=(e.x-f.x)*Math.cos(f.q)+(e.y-f.y)*Math.sin(f.q);if(mapInside259(f,e)&&Math.abs(x-offset)<(e.r||0)+18){specialHit237(f,e,.85);addStatus(e,'slow',1.5,.3);if(f.a.spEcho237)specialHit237(f,e,.18);}}}}
+ if(f.survey259){const z=f.survey259;while(z.step<5&&f.age>=z.next){const offset=(z.step-2)*f.r*.27;z.step++;z.next+=.24;const c=Math.cos(f.q),sn=Math.sin(f.q);
+   if(f.a.cCross282){const o={x:f.x-sn*offset,y:f.y+c*offset};pixelFx230('code',{x:o.x-c*f.r*.82,y:o.y-sn*f.r*.82},{x:o.x+c*f.r*.82,y:o.y+sn*f.r*.82},'#f8d993',.32);}
+   for(const e of ultNear(f,f.r*1.15)){const dx=e.x-f.x,dy=e.y-f.y,x=dx*c+dy*sn,y=-dx*sn+dy*c;if(mapInside259(f,e)&&(Math.abs(x-offset)<(e.r||0)+18||f.a.cCross282&&Math.abs(y-offset)<(e.r||0)+18)){specialHit237(f,e,.85);addStatus(e,'slow',1.5,.3);if(f.a.cLand282&&(f.a.landmarks282?.get(e)||0)>game.time){f.a.landmarks282.delete(e);specialHit237(f,e,.65);particlesAt(e.x,e.y,'#ffe2a1',9);}}}}}
  if(f.age<f.next)return;f.next=f.age+.3;
  if(f.id==='lace'){f.x=f.a.x;f.y=f.a.y;}
+ if(f.a.lMend282||f.a.mRescue282){f.rescued282??=new Set();for(const b of rallyGroup231(f.a,distance(f.a,f)+f.r+30)){if(distance(b,f)>f.r||f.rescued282.has(b))continue;if(f.a.lMend282&&b.hp/b.maxhp<.4){f.rescued282.add(b);rallyHeal231(f.a,b,.12);particlesAt(b.x,b.y,'#ffbae2',12);}if(f.a.mRescue282&&b.hp/b.maxhp<.35&&!f.moonUsed282){f.moonUsed282=true;f.rescued282.add(b);b.inv=Math.max(b.inv||0,1);particlesAt(b.x,b.y,'#fff2b5',14);}}}
+ if(f.a.pRites282){f.rites282??=new Set();for(const e of f.caught258){if(f.rites282.size>=3)break;if(!e.dead||f.rites282.has(e))continue;f.rites282.add(e);specialFx237(f.a,'coffin',e.x,e.y,75,.4,.48,f.kind);}}
  for(const e of ultNear(f,f.id==='cartographer'?f.r*1.15:f.r)){
   if(f.id==='cartographer'&&!mapInside259(f,e))continue;
   const boss=!!e.isBoss;
@@ -8804,8 +8836,8 @@ function controlTick258(f){
   if(f.a.spRepeat261&&!boss&&f.age>=1.5&&!f.recaught261?.has(e)){(f.recaught261??=new Set()).add(e);e.stun=Math.max(e.stun||0,.65);}
   if(f.a.spFinal237&&f.kind==='ultimate'&&f.life-f.age<.65)specialHit237(f,e,.35);
   if(!f.caught258.has(e)){
-   f.caught258.add(e);
-   const lock={porcelain:.65,lace:.45,harlequin:.8,mothlight:.65,pallbearer:.8,cartographer:.7}[f.id];
+   f.caught258.add(e);if(f.a.cGate282&&!boss)obstacleMove(e,(f.x-e.x)*.22,(f.y-e.y)*.22,true);
+    const lock={porcelain:.65,lace:.45,harlequin:.8,mothlight:.65,pallbearer:.8,cartographer:.7}[f.id];
    e.stun=Math.max(e.stun||0,boss?.12:lock+(f.a.spLock261?.55:0));
   }
   if(!boss&&['lace','harlequin','cartographer'].includes(f.id)){
@@ -8872,15 +8904,16 @@ function controlDraw258(f){
 function specialSkill237(a){
  const id=a.id,scale=rallyArea233(a)*(a.spWide237?1.2:1),t=letterTarget210(a,420,130)||a,q=Math.atan2(t.y-a.y,t.x-a.x);
  const zone=specialControl258(a,id==='lace'||id==='pallbearer'?a:t,'ability',q);
- if(id==='porcelain'){for(let i=0;i<6;i++){const ang=i*Math.PI/3;specialFx237(a,'plate',t.x+Math.cos(ang)*85*scale,t.y+Math.sin(ang)*85*scale,70*scale,.35+i*.22,.65,'ability',ang)}}
+ if(id==='porcelain'){if(a.pShelter282)a.inv=Math.max(a.inv||0,.7);for(let i=0;i<6;i++){const ang=i*Math.PI/3;specialFx237(a,'plate',t.x+Math.cos(ang)*85*scale,t.y+Math.sin(ang)*85*scale,70*scale,.35+i*.22,.65,'ability',ang)}}
  if(id==='lace')specialFx237(a,'ribbon',a.x,a.y,155*scale,4,0);
  if(id==='harlequin'){
   const ang=Math.atan2(a.faceY||0,a.faceX||1);
   const card=specialFx237(a,'queen262',zone.x,zone.y,zone.r,zone.life,0,'ability',ang);card.next=0;
+   if(a.hPair282){const other=near230(a,460).find(e=>distance(e,zone)>zone.r*.9);if(other)specialFx237(a,'queen262',other.x,other.y,zone.r*.65,zone.life,0,'ability',ang);}
  }
  if(id==='mothlight'){
   const patient=rallyGroup231(a,380).sort((b,c)=>b.hp/b.maxhp-c.hp/c.maxhp)[0];
-  const z=patient&&patient.hp<patient.maxhp*.85?patient:t;
+  const z=patient&&patient.hp<patient.maxhp*.85?patient:t;if(a.mCocoon282&&patient)specialFx237(a,'cocoon',patient.x,patient.y,100,.55,.30,'ability');
   for(let i=0;i<6;i++){const targets=near230(a,420);const e=targets[i%Math.max(1,targets.length)]||z;const f=specialFx237(a,'moth',e.x,e.y,85*scale,.45+i*.18,.45);f.follow=e;f.skillMoth=true;}
  }
  if(id==='pallbearer')specialFx237(a,'march',a.x,a.y,90*scale,2,0,'ability',q);
@@ -8904,7 +8937,9 @@ function specialUlt237(f,a){
   specialFx237(a,'cocoon',patient.x,patient.y,180,.42,.55,'ultimate');
   specialFx237(a,'moth',t.x,t.y,90,.35,.65,'ultimate');
  }
- if(a.id==='pallbearer'&&f.step%2===1)specialFx237(a,'coffin',t.x,t.y,190,.65,1.55,'ultimate');
+ if(a.id==='pallbearer'&&f.step%2===1){const z=specialFx237(a,'coffin',t.x,t.y,190,.65,1.55,'ultimate');z.pull282=a.pFinal282&&f.step%4===1;}
+ if(a.id==='porcelain'&&a.pTea282&&f.step===10)for(let j=0;j<3;j++){const q=j*2.094;specialFx237(a,'plate',t.x+Math.cos(q)*75,t.y+Math.sin(q)*75,85,.35+j*.2,.7,'ultimate');}
+ if(a.id==='cartographer'&&a.cAtlas282&&f.step===10){const z=specialFx237(a,'control258',t.x,t.y,200,1.6,0,'ultimate',f.step*.4+Math.PI/2);z.caught258=new Set();z.survey259={step:0,next:.1};}
  if(a.id==='cartographer')specialFx237(a,'survey',t.x,t.y,220,.4,.75,'ultimate',f.step*.4);
  if(a.spFinal237&&(f.step===10||a.id==='pallbearer'&&f.step===9))for(const z of game.specialFx237.slice(start))z.power*=1.5;
 }
@@ -8933,7 +8968,9 @@ function specialTick237(dt){
   if(!expAlive(f.a)){pool.splice(i,1);continue}
   if(f.projectile264){if(specialProjectile264(f,dt))pool.splice(i,1);continue;}
   if(f.follow&&!f.follow.dead){f.x=f.follow.x;f.y=f.follow.y}
-  if(f.type==='queen262'&&f.age>=f.next){f.next=f.age+.5;for(const e of ultNear(f,f.r))specialHit237(f,e,.43);}
+  if(f.type==='queen262'&&f.age>=f.next){f.next=f.age+.5;for(const e of ultNear(f,f.r)){specialHit237(f,e,.43);if(f.a.hDecree282&&!e.dead)addStatus(e,'vulnerable',.75,.20);}}
+   if(f.type==='queen262'&&f.age>=f.life&&f.a.hHouse282){for(let j=0;j<3;j++){const q=j*2.094+f.q;specialFx237(f.a,'mask',f.x+Math.cos(q)*f.r*.55,f.y+Math.sin(q)*f.r*.55,85,.35+j*.16,.55,'ability');}}
+   if(f.type==='coffin'&&f.pull282&&!f.pulled282&&f.age>=f.life*.55){f.pulled282=true;for(const e of ultNear(f,f.r))if(!e.isBoss)obstacleMove(e,(f.x-e.x)*.28,(f.y-e.y)*.28,true);}
   if(f.type==='control258'){controlTick258(f);if(f.age>=f.life)pool.splice(i,1);continue;}
   if((f.type==='cabinet'||f.type==='net')&&f.kind==='ability'&&f.age>=f.next){
    f.next=f.age+(f.type==='cabinet'?.6:.5);
@@ -8944,7 +8981,7 @@ function specialTick237(dt){
   }
   if(f.type==='ribbon'||f.type==='march'){
    if(f.type==='ribbon'){f.x=f.a.x;f.y=f.a.y;}else{f.x=f.ox+Math.cos(f.q)*f.age*150;f.y=f.oy+Math.sin(f.q)*f.age*150;}
-   if(f.age>=f.next){f.next=f.age+.5;for(const e of ultNear(f,f.r)){specialHit237(f,e,f.type==='ribbon'?.32:.65);if(f.type==='march')e.stun=Math.max(e.stun||0,e.isBoss?.1:.3);else addStatus(e,'slow',.6,.2);}if(f.type==='ribbon')specialHeal237(f,.015);}
+   if(f.age>=f.next){f.next=f.age+.5;for(const e of ultNear(f,f.r)){specialHit237(f,e,f.type==='ribbon'?.32:.65);if(f.type==='march'){e.stun=Math.max(e.stun||0,e.isBoss?.1:.3);if(f.a.pToll282&&!e.isBoss)obstacleMove(e,Math.cos(f.q)*35,Math.sin(f.q)*35,true);}else addStatus(e,'slow',.6,.2);}if(f.type==='ribbon'){specialHeal237(f,.015);if(f.a.lSeam282){const bolt=enemyBolts.find(b=>b.life>0&&!b.source?.isBoss&&distance(b,f)<f.r);if(bolt){bolt.life=0;particlesAt(bolt.x,bolt.y,'#ffc9e8',6);}}}}
   }
   if(f.age<f.life)continue;
   pool.splice(i,1);
@@ -9127,11 +9164,24 @@ for(const [id,c] of Object.entries(special237)){
  ultimateBrief[id]=ultimateDescriptions[id];ultimateTags[id]='SPECIAL ULTIMATE';
  abilityCategories[id]=[c.role,'Achievement unlock','Unique animated skill'];
  detailedAbilityMechanics[id]=extraClasses[id].ability;difficultyStars168[id]=[3.5,7.7];
- mutationPools[id]=extraUp[id]=mechanicSet204([
-  ...({porcelain:[['Shard Erosion','Shard fields deal 16% ATK every 0.3s.','spDamage261'],['Cracked Glaze','Field applies 25% vulnerability.','spExpose261']],lace:[['Silken Sanctuary','Field heals allies for 1.2% max HP every 0.3s while enemies are inside.','spHeal261'],['Tight Stitch','Field slow increases by 20 percentage points.','spSlow261']],harlequin:[['Double Encore','Enemies are staggered again after 1.5s.','spRepeat261'],['Loaded Deck','Card arena deals 16% ATK every 0.3s.','spDamage261']],mothlight:[['Guiding Glow','Field heals allies for 1.2% max HP every 0.3s while enemies are inside.','spHeal261'],['Dazzling Wings','Entry stagger lasts 0.55s longer on ordinary enemies.','spLock261']],pallbearer:[['Funeral Bell','Enemies are staggered again after 1.5s.','spRepeat261'],['Heavy Silence','Field slow increases by 20 percentage points.','spSlow261']],cartographer:[['Uncharted Weakness','Survey field applies 25% vulnerability.','spExpose261'],['Border Patrol','Survey field deals 16% ATK every 0.3s.','spDamage261']]}[id]||[]).map(r=>[c.icon,...r]),
-  ['✧','Wider Signature','Expand skill and ultimate control field radius by 20%.','spWide237'],['⌛','Lingering Signature','Control fields last 1.5 seconds longer.','spPersist261']
- ]);
- mechanicRare204[id]=mechanicSet204([['★','Resounding Finale','Final ultimate event deals 50% additional damage; the control field also deals 35% ATK per tick during its last 0.65s.','spFinal237']]);
+ const unique282={
+ porcelain:[['Shard Erosion','Shard fields deal 16% ATK every 0.3s.','spDamage261'],['Cracked Glaze','Field applies 25% vulnerability.','spExpose261'],['Reassembled Plate','First ceramic impact sends a delayed plate to another enemy within 160 units.','pReplate282'],['Ceramic Shelter','Casting Shatter Cabinet gives a 0.7s barrier of invulnerability.','pShelter282']],
+ lace:[['Silken Sanctuary','Field heals allies for 1.2% max HP every 0.3s while enemies are inside.','spHeal261'],['Cross Stitch','A thread connects both basic attack targets and cuts other enemies crossing it.','lCross282'],['Safety Seam','The moving ribbon intercepts one ordinary enemy projectile per pulse.','lSeam282'],['Double Knot','Enemies inside the moving thread field are staggered again after 1.5s.','spRepeat261']],
+ harlequin:[['Double Encore','Enemies are staggered again after 1.5s.','spRepeat261'],['Joker in the Deck','Every third basic attack leaves an exploding Joker mask at its first impact.','hJoker282'],['Royal Pair','Encore places a second, smaller Queen at a different enemy.','hPair282'],['Royal Decree','Each Queen pulse briefly exposes enemies to 20% extra damage.','hDecree282']],
+ mothlight:[['Guiding Glow','Field heals allies for 1.2% max HP every 0.3s while enemies are inside.','spHeal261'],['Guiding Lantern','Basic moth impacts heal the most injured nearby ally, even outside the impact.','mGuide282'],['Protective Cocoon','Casting your skill also creates a cocoon at your lowest-health ally.','mCocoon282'],['Moon Dust','Moths illuminate their primary target, applying 20% vulnerability for 2s.','mDust282']],
+ pallbearer:[['Funeral Bell','Enemies are staggered again after 1.5s.','spRepeat261'],['Grave Toll','March pulses knock ordinary enemies forward along the procession.','pToll282'],['Coffin Nails','Every third basic swing leaves a delayed coffin at its primary target.','pNails282'],['Last Rites','The first three defeated enemies caught in a control field leave a small damaging grave.','pRites282']],
+ cartographer:[['Uncharted Weakness','Survey field applies 25% vulnerability.','spExpose261'],['Cross Survey','Each survey stroke also traces a perpendicular line, hitting additional enemies once per stroke.','cCross282'],['Moving Landmark','Basic cross hits mark enemies; the next survey consumes each mark for an extra hit.','cLand282'],['Border Gate','Enemies entering the map are pulled toward the center once.','cGate282']]
+ };
+ const rare282={
+ porcelain:['Royal Service','Ultimate finale drops three extra delayed plates around the nearest target.','pTea282'],
+ lace:['Mending Thread','Each control field rescues nearby allies below 40% HP once for 12% max HP.','lMend282'],
+ harlequin:['House of Cards','When a Queen expires, three explosive Joker masks fall around it.','hHouse282'],
+ mothlight:['Moonlit Rescue','The first ally under 35% HP near each control field receives a 1s invulnerability shield.','mRescue282'],
+ pallbearer:['Final Procession','Every other ultimate coffin pulls ordinary enemies inward before impact.','pFinal282'],
+ cartographer:['Atlas Overlay','On the ultimate finale, unfold a second rotated survey map with five strokes.','cAtlas282']
+ };
+ mutationPools[id]=extraUp[id]=mechanicSet204(unique282[id].map(row=>[c.icon,...row]));
+ mechanicRare204[id]=mechanicSet204([['★',...rare282[id]]]);
  const wrap=document.querySelector('.classes');if(wrap){
   const card=document.createElement('div');card.className='classCard';card.dataset.class=id;
   card.innerHTML='<div class="emoji">'+c.icon+'</div><div class="tag">ACHIEVEMENT CLASS</div><strong>'+c.name+'</strong><p>'+c.role+'</p><p class="quest237"></p><div class="muted">F: '+c.skill+' · Q: '+c.ult+'</div><button class="detailBtn" data-detail="'+id+'">FULL CLASS DETAILS</button>';
